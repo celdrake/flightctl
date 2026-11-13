@@ -2,6 +2,9 @@ VMNAME    ?= flightctl-device-default
 VMRAM     ?= 2048
 VMSSHPORT ?= 2222
 INJECT_CONFIG ?= true
+FLIGHTCTL_DEV_VM_DIR ?= $(if $(HOME),$(HOME)/.local/share/flightctl/dev-vm,/tmp/flightctl-dev-vm)
+
+export VMNAME VMRAM VMSSHPORT FLIGHTCTL_DEV_VM_DIR
 
 BUILD_TYPE := bootc
 
@@ -10,7 +13,7 @@ agent-vm: bin/flightctl-dev-vm bin/output/qcow2/disk.qcow2 prepare-e2e-qcow-conf
 else
 agent-vm: bin/flightctl-dev-vm bin/output/qcow2/disk.qcow2
 endif
-	bin/flightctl-dev-vm start --name $(VMNAME) --mem $(VMRAM) --ssh-port $(VMSSHPORT)
+	bin/flightctl-dev-vm start --name "$$VMNAME" --mem "$$VMRAM" --ssh-port "$$VMSSHPORT" --work-dir "$$FLIGHTCTL_DEV_VM_DIR"
 
 update-vm-agent: bin/flightctl-agent
 	@echo "Updating Agent VM at 127.0.0.1:$(VMSSHPORT) with new flightctl-agent"
@@ -26,8 +29,8 @@ agent-vm-console: bin/flightctl-dev-vm
 
 .PHONY: agent-vm agent-vm-console update-vm-agent
 
-clean-agent-vm: bin/flightctl-dev-vm
-	bin/flightctl-dev-vm delete --name $(VMNAME)
+clean-agent-vm:
+	"$(ROOT_DIR)/test/scripts/clean_dev_vm.sh" "$$VMNAME" "$$FLIGHTCTL_DEV_VM_DIR"
 
 .PHONY: clean-agent-vm
 

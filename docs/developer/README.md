@@ -189,6 +189,7 @@ The `agent-vm` target accepts the following parameters:
 - `VMNAME`: the name of the VM to create (default: `flightctl-device-default`)
 - `VMRAM`: the amount of memory in MiB to allocate to the VM (default: `2048`)
 - `VMSSHPORT`: the host port forwarded to the VM's SSH (default: `2222`)
+- `FLIGHTCTL_DEV_VM_DIR`: directory for VM disks and state (default: `~/.local/share/flightctl/dev-vm`)
 
 It is possible to create multiple VMs with different names and ports:
 
@@ -217,6 +218,11 @@ make clean-agent-vm VMNAME=flightctl-device-1
 make clean-agent-vm VMNAME=flightctl-device-2
 make clean-agent-vm VMNAME=flightctl-device-3
 ```
+
+`clean-agent-vm` uses user-session `virsh` to stop and undefine the selected VM
+and remove its overlay disk. It also clears the forwarded SSH entry when
+available. The target does not build the Go VM helper. Set
+`FLIGHTCTL_DEV_VM_DIR` when you use a custom VM directory.
 
 To quickly create agent instances for testing/development in a containerized environment. This is particularly useful for testing lightweight agent deployments without setting up VMs.
 

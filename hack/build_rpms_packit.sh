@@ -38,6 +38,18 @@ prepare_workspace() {
 
   # Save the spec as packit will modify it locally to inject versioning
   cp packaging/rpm/flightctl.spec /tmp
+
+  if [[ -n "$ROOT" ]]; then
+    # The local mock compiler is pinned separately under /opt/certified-go.
+    # The public UBI repo is rolling and can move beyond that version, so relax
+    # only the temporary spec's Go RPM requirement. The mock PATH still selects
+    # the certified Go toolchain for builds.
+    if ! grep -Eq '^BuildRequires:[[:space:]]*\(golang ' packaging/rpm/flightctl.spec; then
+      echo "Error: expected a versioned golang BuildRequires in packaging/rpm/flightctl.spec" >&2
+      exit 1
+    fi
+    sed -E -i 's/^BuildRequires:[[:space:]]*\(golang .*/BuildRequires:  golang/' packaging/rpm/flightctl.spec
+  fi
 }
 
 run_mock_build() {
